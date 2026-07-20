@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Fortnite – Nexus Solution</title>
+    <link rel="icon" type="image/png" href="./img/logo.png">
+    <style>
+        :root {
+            --bg: #07010f;
+            --accent: #a855f7;
+            --accent2: #c084fc;
+            --text: #f5f3ff;
+            --muted: #c4b5fd;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text); min-height: 100vh; overflow-x: hidden;
+        }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 48px;
+            background: rgba(7,1,15,.85); backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(168,85,247,.15);
+        }
+        .nav-logo { font-size: 1.4rem; font-weight: 800; color: var(--accent2); text-decoration: none; letter-spacing: .06rem; }
+        .nav-back { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; display: flex; align-items: center; gap: 6px; }
+        .nav-back:hover { color: var(--text); }
+
+        main {
+            max-width: 1200px; margin: 0 auto; padding: 120px 24px 80px;
+            display: grid; grid-template-columns: 1.4fr 1fr; gap: 60px; align-items: start;
+        }
+
+        .product-left-section {
+            position: sticky; top: 120px;
+            animation: fadeUp .6s ease forwards;
+        }
+        .product-image-wrapper {
+            background: transparent;
+            border: none;
+            border-radius: 20px;
+            padding: 0 60px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .product-image-wrapper img,
+        .product-image-wrapper video {
+            max-width: 100%;
+            max-height: 600px;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            border-radius: 16px;
+            display: none;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+        }
+        .product-image-wrapper img.active,
+        .product-image-wrapper video.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .media-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, rgba(168,85,247,0.9), rgba(192,132,252,0.9));
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 22px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            z-index: 10;
+            box-shadow: 0 4px 16px rgba(168,85,247,0.5);
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .media-nav-btn:hover {
+            background: linear-gradient(135deg, #a855f7, #c084fc);
+            transform: translateY(-50%) scale(1.12);
+            box-shadow: 0 6px 20px rgba(168,85,247,0.7);
+        }
+        .media-nav-btn.prev { left: 0; }
+        .media-nav-btn.next { right: 0; }
+        .media-nav-btn:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+            background: rgba(80,80,80,0.5);
+        }
+        .media-nav-btn:disabled:hover {
+            transform: translateY(-50%) scale(1);
+            box-shadow: none;
+        }
+        .video-controls-overlay {
+            position: absolute;
+            bottom: 12px;
+            right: 68px;
+            display: none;
+            gap: 6px;
+            z-index: 20;
+        }
+        .video-controls-overlay.visible {
+            display: flex;
+        }
+        .vid-ctrl-btn {
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(168,85,247,0.35);
+            color: #c084fc;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .vid-ctrl-btn:hover {
+            background: rgba(168,85,247,0.3);
+            border-color: #a855f7;
+            color: #fff;
+        }
+        .vid-ctrl-btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+        .media-indicator {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        .media-indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .media-indicator-dot.active {
+            background: var(--accent2);
+            width: 22px;
+            border-radius: 4px;
+        }
+        .media-type-badge {
+            display: none;
+        }
+        .product-description {
+            padding: 24px;
+            background: linear-gradient(160deg, rgba(22,8,45,.6), rgba(12,3,28,.5));
+            border: 1px solid rgba(168,85,247,.18);
+            border-radius: 16px;
+            font-size: .95rem;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .product-details-section {
+            animation: fadeUp .6s ease forwards;
+            animation-delay: .2s;
+            opacity: 0;
+        }
+
+        .product-header {
+            margin-bottom: 32px;
+        }
+        .product-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 30%, var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: .02em;
+        }
+        .product-price-stock {
+            display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+        }
+        .product-price {
+            font-size: 2rem; font-weight: 800; color: #22c55e;
+        }
+
+        .variants-section {
+            margin: 32px 0;
+            padding: 24px;
+            background: linear-gradient(160deg, rgba(22,8,45,.6), rgba(12,3,28,.5));
+            border: 1px solid rgba(168,85,247,.18);
+            border-radius: 16px;
+        }
+        .variants-title {
+            font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;
+            text-transform: uppercase; letter-spacing: .05em;
+        }
+        .variant-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 18px; margin-bottom: 10px;
+            background: rgba(30,10,55,.5);
+            border: 2px solid rgba(168,85,247,.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all .3s;
+        }
+        .variant-item:hover {
+            border-color: var(--accent);
+            background: rgba(109,40,217,.25);
+            transform: translateX(4px);
+        }
+        .variant-item.selected {
+            border-color: var(--accent2);
+            background: rgba(168,85,247,.2);
+        }
+        .variant-name {
+            font-size: 1rem; font-weight: 700;
+            text-transform: uppercase;
+        }
+        .variant-price {
+            font-size: 1.2rem; font-weight: 800; color: #22c55e;
+        }
+
+        .btn-buy {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%;
+            background: linear-gradient(120deg, #22c55e, #16a34a);
+            color: #fff; font-weight: 800; font-size: 1.1rem;
+            padding: 18px 40px; border-radius: 999px; text-decoration: none;
+            transition: filter .2s, transform .2s;
+            margin-top: 32px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+        .btn-buy:hover {
+            filter: brightness(1.15);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(34,197,94,.5);
+        }
+
+        .free-badge {
+            display: inline-block;
+            background: #22c55e;
+            color: #fff;
+            font-size: .8rem;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 999px;
+            margin-left: 12px;
+            vertical-align: middle;
+        }
+
+        footer {
+            text-align: center; padding: 36px 24px;
+            color: rgba(196,181,253,.35); font-size: .85rem;
+            border-top: 1px solid rgba(168,85,247,.1);
+        }
+
+        @media (max-width: 968px) {
+            main { grid-template-columns: 1fr; gap: 40px; }
+            .product-left-section { position: relative; top: 0; }
+            nav { padding: 14px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.php" class="nav-logo">Nexus</a>
+    <a href="products.php" class="nav-back">← Retour aux produits</a>
+</nav>
+
+<main>
+    <!-- LEFT: IMAGE + DESCRIPTION -->
+    <div class="product-left-section">
+        <div class="product-image-wrapper">
+            <img src="../img/NexusFortnite.png"
+                 alt="Nexus Fortnite"
+                 class="active"
+                 id="productImage">
+        </div>
+        <div class="product-description">
+            Actually Undected !<br />
+<br />
+System Compatibility <br />
+✅ Windows 10 &amp; 11 23h2<br />
+<br />
+✅ Fully compatible with all CPU !<br />
+<br />
+Features : https://pastebin.com/raw/bEUcrQWR<br />
+<br />
+FOR PROBLEMS GO TO THE DISCORD.<br />
+<br />
+DOCS : https://nexus-solut-ons.gitbook.io/nexus-solut-ons-docs/fortnite-private/
+        </div>
+    </div>
+
+    <!-- RIGHT: DETAILS -->
+    <div class="product-details-section">
+        <div class="product-header">
+            <h1 class="product-title">
+                Nexus Fortnite
+                <span class="free-badge">GRATUIT</span>
+            </h1>
+            <div class="product-price-stock">
+                <span class="product-price">0.00 €</span>
+            </div>
+        </div>
+
+        <!-- VARIANTS (tous gratuits) -->
+        <div class="variants-section">
+            <h2 class="variants-title">Durée de licence</h2>
+                        <div class="variant-item selected"
+                 data-price="0.00"
+                 data-variant-id="1">
+                <div class="variant-name">Jour</div>
+                <div class="variant-price">0.00 €</div>
+            </div>
+                        <div class="variant-item"
+                 data-price="0.00"
+                 data-variant-id="6">
+                <div class="variant-name">Semaine</div>
+                <div class="variant-price">0.00 €</div>
+            </div>
+                        <div class="variant-item"
+                 data-price="0.00"
+                 data-variant-id="7">
+                <div class="variant-name">Mois</div>
+                <div class="variant-price">0.00 €</div>
+            </div>
+                        <div class="variant-item"
+                 data-price="0.00"
+                 data-variant-id="8">
+                <div class="variant-name">À vie</div>
+                <div class="variant-price">0.00 €</div>
+            </div>
+                    </div>
+
+        <!-- BUY BUTTON -->
+        <a href="free-license.html?product=nexus-fortnite&variant=1" class="btn-buy" id="buyBtn">
+            🎁 Obtenir la licence gratuite
+        </a>
+    </div>
+</main>
+
+<footer>
+    &copy; 2026 Nexus Solution. Tous droits réservés.
+</footer>
+
+<script>
+// ── Variant selection ──────────────────────────────────────────────────────
+let selectedVariantId = 1;
+
+document.querySelectorAll('.variant-item').forEach(item => {
+    item.addEventListener('click', function() {
+        document.querySelectorAll('.variant-item').forEach(v => v.classList.remove('selected'));
+        this.classList.add('selected');
+
+        const price     = this.getAttribute('data-price');
+        const variantId = this.getAttribute('data-variant-id');
+        selectedVariantId = variantId;
+
+        // Mettre à jour le prix affiché (toujours 0.00)
+        document.querySelector('.product-price').textContent = '0.00 €';
+
+        const productSlug = 'nexus-fortnite';
+        document.getElementById('buyBtn').href = 'free-license.html?product=' + productSlug + '&variant=' + variantId;
+    });
+});
+
+// ── Media carousel (si besoin) ─────────────────────────────────────────────
+</script>
+
+</body>
+</html>
